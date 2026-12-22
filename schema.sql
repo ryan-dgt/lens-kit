@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS ident (
   sid TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL,   -- kind: 'order' | 'klaviyo'
   label TEXT, amount REAL, currency TEXT, ts INTEGER,
   cust TEXT DEFAULT '',                                        -- for orders: the Shopify customer id
-  sub INTEGER,                                                 -- for orders: 1 = has a subscription line (new membership), 0 = one-off, NULL = not checked yet
+  sub INTEGER,                                                 -- for orders: 1 = has a subscription line, 0 = one-off, NULL = not checked yet
   PRIMARY KEY (sid, kind, ref)
 );
 CREATE INDEX IF NOT EXISTS ident_kind ON ident(kind, ts);

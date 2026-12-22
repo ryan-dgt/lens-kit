@@ -95,10 +95,10 @@ const collapse = (s) => s.replace(/(.)\1+/g, '$1'); // LLM -> LM: tapping the sa
 // FAQ and info panels by what the question is really about. First match wins. Written for things people
 // eat, drink or apply: change the words and suggestions here if you sell something else.
 const THEMES = [
-  ['proof', 'Proof and trust', /differen|third[- ]party|(?<!drug )test(ed|ing)\b|clinical|trial|research|stud(y|ies)|scien|certif|quality|where .*(made|from)|who (is|are) (we|behind|the company)/i,
+  ['proof', 'Proof and trust', /differen|third[- ]party|test(ed|ing)\b|clinical|trial|research|stud(y|ies)|scien|certif|quality|where .*(made|from)|who (is|are) (we|behind|the company)/i,
     'The visitor is not yet convinced it is different from the alternatives, or that it has been properly tested.',
     'Bring the answer up beside the buy button: three short points on what makes it different, and a "third party tested" badge that opens the results.'],
-  ['safety', 'Safety and side effects', /safe|drug test|side effect|medic|other supplement|interact|pregnan|allerg|doctor|blood pressure/i,
+  ['safety', 'Safety and side effects', /safe|side effect|medic|interact|pregnan|allerg|doctor|blood pressure/i,
     'The visitor is checking it is safe and right for them, every day or alongside what they already use.',
     'Add one line near the buy button that answers "Is it right for me?" and opens the safety answers.'],
   ['results', 'Results and timing', /result|how soon|how long (until|before|does it take)|feel the effect|start seeing|notice|work\b|working/i,
@@ -110,7 +110,7 @@ const THEMES = [
   ['contents', 'What is in it', /what'?s in|is in it|ingredient|what is in|contain|alcohol/i,
     'The visitor wants to see exactly what is in it.',
     'Add the label as a photo in the gallery and a one-line ingredients summary beside the buy button.'],
-  ['use', 'How to take it', /how do i take|best time|time of day|fasting|how (much|many)|per day|dos(e|age)|when should|with food|taste/i,
+  ['use', 'How to take it', /how do i take|best time|time of day|how (much|many)|per day|dos(e|age)|when should|with food|taste/i,
     'The visitor cannot yet picture using it day to day.',
     'Show a three-step "how to take it" strip (how to use it, how often, how long one lasts) in the photos or under the buy button.'],
   ['forme', 'Is it for me', /who is .*for|for (women|men)|\bwomen\b|my age|over \d\d|suitable/i,
