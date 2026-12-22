@@ -1,0 +1,23 @@
+{
+  "name": "lens-kit",
+  "private": true,
+  "description": "Session recordings, heatmaps, insights, an AI report and an MCP server for a Shopify store, on Cloudflare Workers + D1 + R2.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "brand:check": "node scripts/brand-check.mjs",
+    "test": "LENS_BRAND=brand/brand.example.jsonc node scripts/build.mjs --quiet && node --no-warnings test/queries.test.mjs && node --no-warnings test/brand.test.mjs",
+    "dev": "npm run build && wrangler dev --port 8806",
+    "dev:example": "LENS_BRAND=brand/brand.example.jsonc npm run build && wrangler dev --port 8806",
+    "test-site": "node test-site/serve.mjs",
+    "db:local": "wrangler d1 execute DB --local --file schema.sql",
+    "db:remote": "npm run brand:check && npm run build -- --quiet && wrangler d1 execute DB --remote --file schema.sql",
+    "seed:local": "LENS_BRAND=${LENS_BRAND:-brand/brand.example.jsonc} node scripts/seed.mjs > .wrangler/seed.sql && wrangler d1 execute DB --local --file .wrangler/seed.sql",
+    "deploy": "npm run brand:check && npm test && npm run build && wrangler deploy",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "wrangler": "^4.86.0"
+  }
+}

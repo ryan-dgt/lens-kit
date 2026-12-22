@@ -1,0 +1,28 @@
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1d1d1b; background: #fbfaf7; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid #e5e1d8; background: #fff; position: sticky; top: 0; z-index: 2; }
+  header a { color: inherit; text-decoration: none; font-weight: 600; }
+  .cart-count-bubble { background: #2f5d50; color: #fff; border-radius: 99px; padding: 0 8px; font-size: 13px; }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 20px 80px; }
+  section { padding: 40px 0; border-bottom: 1px solid #eee9df; }
+  .hero { padding: 64px 0; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 12px; }
+  .btn, button { background: #2f5d50; color: #fff; border: 0; border-radius: 10px; padding: 14px 22px; font-size: 16px; cursor: pointer; text-decoration: none; display: inline-block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 1px solid #e5e1d8; border-radius: 12px; padding: 18px; }
+  .ph { background: linear-gradient(135deg, #c9b79c, #7c5a3a); border-radius: 12px; aspect-ratio: 1; display: grid; place-items: center; color: #fff; font-weight: 600; }
+  .product { display: grid; grid-template-columns: 1fr; gap: 28px; }
+  @media (min-width: 800px) { .product { grid-template-columns: 1.1fr 1fr; } }
+  media-gallery { display: grid; gap: 10px; }
+  media-gallery .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  variant-radios { display: grid; gap: 8px; margin: 16px 0; }
+  variant-radios label, .selling-plan label { display: flex; justify-content: space-between; border: 1px solid #d7d1c4; border-radius: 10px; padding: 12px 14px; background: #fff; cursor: pointer; }
+  .selling-plan { display: grid; gap: 8px; margin: 0 0 16px; }
+  .product__accordion details { border-top: 1px solid #e5e1d8; padding: 12px 0; }
+  .product__accordion summary { cursor: pointer; font-weight: 600; }
+  .review { min-width: 260px; }
+  .reviews-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+  .scroll-trigger--offscreen { opacity: 0.01; }
+  footer { padding: 30px 20px; color: #6f6a60; font-size: 14px; }
+</style>

@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lens</title>
+<link rel="stylesheet" href="/vendor/player.css?v=2.2.2">
+<link rel="stylesheet" href="/vendor/replay.css?v=2.2.2">
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #fff; --ink: #1c1f1c; --mute: #6b716b; --line: #e3e1d9;
+    --green: #2f6b45; --green-soft: #e7f0ea; --red: #b3382c; --red-soft: #fbe9e6;
+    --amber: #9a6a09; --amber-soft: #fbf1d9; --blue: #2b5c8a; --blue-soft: #e6eff7;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); display: flex; flex-direction: column; }
+  button, input, select { font: inherit; color: inherit; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; letter-spacing: .02em; }
+  .brand span { color: var(--green); }
+  .tabs { display: flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: 8px; }
+  .tabs button { border: 0; background: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; color: var(--mute); font-weight: 600; }
+  .tabs button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  .filters label { color: var(--mute); font-size: 12px; display: flex; align-items: center; gap: 5px; }
+  input, select { border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; background: var(--card); }
+  select:disabled { opacity: .45; cursor: not-allowed; }
+  .filters label[hidden] { display: none; }
+  main { flex: 1; min-height: 0; display: none; }
+  main.on { display: grid; }
+  #rec { grid-template-columns: minmax(300px, 400px) 1fr; }
+  #heat { grid-template-columns: minmax(250px, 320px) 1fr minmax(260px, 340px); }
+  .col { min-height: 0; overflow: auto; border-right: 1px solid var(--line); background: var(--card); }
+  .col:last-child { border-right: 0; border-left: 1px solid var(--line); }
+  .bar { position: sticky; top: 0; z-index: 2; background: var(--card); padding: 10px 12px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .bar input[type=search] { flex: 1; min-width: 120px; }
+  .count { color: var(--mute); font-size: 12px; width: 100%; }
+  .row { padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .row:hover { background: #faf9f5; }
+  .row.on { background: var(--green-soft); }
+  .row .top { display: flex; justify-content: space-between; gap: 8px; color: var(--mute); font-size: 12px; }
+  .row .path { font-weight: 600; margin: 2px 0; word-break: break-all; }
+  .row .meta { color: var(--mute); font-size: 12px; }
+  .chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; margin: 4px 4px 0 0; }
+  .chip.red { background: var(--red-soft); color: var(--red); }
+  .chip.amber { background: var(--amber-soft); color: var(--amber); }
+  .chip.green { background: var(--green-soft); color: var(--green); }
+  .chip.blue { background: var(--blue-soft); color: var(--blue); }
+  .chip.grey { background: var(--bg); color: var(--mute); }
+  .chip.ochre { background: #f6ecc8; color: #7a5a06; }
+  a.user { color: var(--green); font-weight: 600; cursor: pointer; text-decoration: underline; }
+  #adBar { color: var(--ink); background: var(--amber-soft); border-radius: 6px; padding: 8px 10px; }
+  #userBar { color: var(--ink); background: var(--green-soft); border-radius: 6px; padding: 8px 10px; }
+  .stage { min-width: 0; min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .empty { color: var(--mute); text-align: center; margin: auto; max-width: 420px; padding: 24px; }
+  #playerBox { display: flex; justify-content: center; padding-bottom: 8px; }
+  #recSize:empty { display: none; }
+  #recSize { color: var(--mute); font-size: 12px; }
+  /* The frame is exactly the visitor's screen. The controls stay a usable width under a narrow phone frame. */
+  #playerBox .rr-player { overflow: visible; background: transparent; box-shadow: none; }
+  #playerBox .rr-player__frame { box-shadow: 0 2px 18px rgba(0,0,0,.18); border-radius: 10px; background: #fff; }
+  #playerBox .rr-controller { position: relative; left: 50%; transform: translateX(-50%); width: max(100%, 440px); border-radius: 8px; margin-top: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  #timeline { width: 100%; max-width: 760px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  #timeline:empty { display: none; }
+  #timeline .ev { display: flex; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--line); cursor: pointer; align-items: baseline; }
+  #timeline .ev:last-child { border-bottom: 0; }
+  #timeline .ev:hover { background: #faf9f5; }
+  #timeline .ev.page { background: var(--bg); font-weight: 600; }
+  #timeline .t { color: var(--mute); font-variant-numeric: tabular-nums; width: 44px; flex: none; }
+  .summary { width: 100%; max-width: 760px; color: var(--mute); }
+  .summary b { color: var(--ink); }
+  .summary.who:empty { display: none; }
+  .summary.who { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; color: var(--ink); }
+  .summary.who a { color: var(--green); }
+  /* heatmap */
+  .pg { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .pg .n { font-variant-numeric: tabular-nums; color: var(--mute); font-size: 12px; text-align: right; }
+  #heatStage { overflow: hidden; padding: 12px; position: relative; }
+  #frameWrap { position: relative; flex: none; }
+  #frame { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; box-shadow: 0 2px 18px rgba(0,0,0,.18); overflow: hidden; }
+  #frame .replayer-wrapper { position: absolute; left: 0; top: 0; transform: none !important; }
+  #frame .replayer-mouse, #frame .replayer-mouse-tail { display: none !important; }
+  #frame iframe { border: 0; display: block; }
+  #overlay { position: absolute; left: 0; top: 0; z-index: 5; cursor: crosshair; }
+  #tip { position: absolute; z-index: 9; pointer-events: none; background: #1c1f1c; color: #fff; padding: 6px 9px; border-radius: 6px; font-size: 12px; max-width: 260px; display: none; }
+  #scrub { position: absolute; right: 6px; top: 12px; bottom: 12px; width: 22px; writing-mode: vertical-lr; direction: ltr; }
+  .modes { display: flex; flex-wrap: wrap; gap: 4px; }
+  .modes button { border: 1px solid var(--line); background: var(--card); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-weight: 600; color: var(--mute); }
+  .modes button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); }
+  .stat { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 18px; }
+  .stat span { color: var(--mute); font-size: 12px; }
+  .note { padding: 10px 12px; color: var(--mute); font-size: 12px; border-bottom: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); padding: 8px 12px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--card); }
+  td { padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.click { cursor: pointer; }
+  tr.click:hover { background: #faf9f5; }
+  .bad { color: var(--red); font-weight: 600; }
+  #keyBox { position: fixed; inset: 0; background: rgba(28,31,28,.5); display: none; align-items: center; justify-content: center; z-index: 50; }
+  #keyBox form { background: var(--card); padding: 22px; border-radius: 10px; width: min(360px, 90vw); display: grid; gap: 10px; }
+  .btn { background: var(--green); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  .btn.small { padding: 3px 9px; font-size: 12px; margin-left: 8px; }
+  #ai.on, #ins.on { display: block; overflow: auto; }
+  #insOut h3 { margin: 22px 0 4px; font-size: 16px; }
+  /* Insights: a list of sections down the left (a strip across the top on a narrow screen), the content scrolls beside it. */
+  #ins.on { display: flex; overflow: hidden; }
+  #insScroll { flex: 1; min-width: 0; overflow: auto; }
+  #insNav { flex: none; width: 232px; overflow: auto; background: var(--card); border-right: 1px solid var(--line); padding: 14px 8px; }
+  #insNav .navt { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--mute); padding: 0 10px 6px; }
+  #insNav a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); cursor: pointer; font-size: 13px; line-height: 1.3; border-left: 3px solid transparent; }
+  #insNav a.sub { padding-left: 22px; font-size: 12px; color: var(--mute); }
+  #insNav a:hover { background: var(--bg); }
+  #insNav a.on { background: var(--green-soft); color: var(--green); font-weight: 600; border-left-color: var(--green); }
+  #insOut h3, #insOut h4 { scroll-margin-top: 10px; }
+  @media (max-width: 900px) {
+    #ins.on { flex-direction: column; }
+    #insNav { width: auto; display: flex; gap: 4px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 8px; }
+    #insNav .navt, #insNav a.sub { display: none; }
+    #insNav a { white-space: nowrap; border-left: 0; border: 1px solid var(--line); }
+    #insNav a.on { border-color: var(--green); }
+  }
+  #insOut .tw { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: auto; }
+  #insOut p.meta { color: var(--mute); margin: 0 0 8px; }
+  /* Old numbers stay on screen, faded, while new ones load: the page never empties and jumps to the top. */
+  #insOut.busy, #insOut .busy { opacity: .45; transition: opacity .15s; }
+  #adsFilters { margin: 0 0 10px; }
+  #adsFilters select { max-width: 240px; }
+  #adsFilters input { width: 160px; }
+  /* The ad table: name pinned on the left, headings and totals pinned on top, compact rows, colour where it matters. */
+  .adsw { max-height: 72vh; overflow: auto; }
+  table.ads { border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  table.ads th, table.ads td { padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  table.ads td.num { font-variant-numeric: tabular-nums; }
+  table.ads td.txt, table.ads th.txt { position: sticky; left: 0; z-index: 2; background: var(--card); text-align: left; width: 300px; min-width: 240px; max-width: 300px; border-right: 1px solid var(--line); white-space: normal; }
+  table.ads .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
+  table.ads .sub2 { color: var(--mute); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
+  table.ads a.rec { position: absolute; right: 8px; bottom: 6px; padding: 1px 6px; border-radius: 4px; background: var(--green); color: #fff; font-size: 11px; font-weight: 600; cursor: pointer; visibility: hidden; }
+  table.ads tr:hover a.rec { visibility: visible; }
+  table.ads tr:hover td { background-color: #faf9f5; }
+  /* The group names, the column names and the totals row sit in one <thead> that sticks as a block, so none of them
+     can slide over another whatever height each row ends up. Only the name cell also sticks to the left. */
+  table.ads thead { position: sticky; top: 0; z-index: 4; }
+  table.ads thead th, table.ads thead td { position: static; }
+  table.ads thead th.txt, table.ads thead td.txt { position: sticky; left: 0; z-index: 1; }
+  table.ads tr.grp th { background: var(--bg); text-align: center; border-left: 1px solid var(--line); font-size: 10.5px; padding: 4px 10px; cursor: default; }
+  table.ads tr.hd th { background: var(--card); }
+  table.ads tr.total td { background: var(--bg); font-weight: 600; border-bottom: 2px solid var(--line); }
+  table.ads tr.total td.txt { background: #efede6; }
+  table.ads tr.thin td.num { opacity: .5; }
+  table.ads td.sorted { box-shadow: inset 2px 0 0 var(--green-soft), inset -2px 0 0 var(--green-soft); }
+  table.ads .zero { color: #b9bdb6; font-weight: 400; }
+  table.ads .zero b { font-weight: 400; }
+  table.ads .sub { color: var(--mute); font-size: 11px; }
+  table.ads a.who { cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; color: inherit; }
+  table.ads a.who:hover { color: var(--green); }
+  #buyersBox { position: fixed; inset: 0; background: rgba(28,31,28,.5); display: none; align-items: center; justify-content: center; z-index: 60; padding: 20px; }
+  .buyers { background: var(--card); border-radius: 10px; width: min(980px, 96vw); max-height: 86vh; overflow: auto; padding: 18px; }
+  .buyersHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 16px; }
+  .buyers td { vertical-align: top; }
+  .buyers a { color: var(--green); cursor: pointer; text-decoration: underline; }
+  .buyers p.meta, .buyers div.meta { color: var(--mute); font-size: 12px; }
+  .buyers table { width: 100%; }
+  .buyers h4, #buyBox h4 { margin: 18px 0 4px; font-size: 14px; }
+  #buyBox a.buyer, #recWho a.buyer { color: var(--green); cursor: pointer; text-decoration: underline; }
+  .bhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+  .btiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .btile { background: var(--bg); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+  .btile span { display: block; color: var(--mute); font-size: 11px; }
+  .btile b { display: block; font-size: 16px; overflow-wrap: anywhere; }
+  .btile i { display: block; font-style: normal; color: var(--mute); font-size: 11px; overflow-wrap: anywhere; }
+  .tbarc { width: 28%; }
+  .tbar { height: 8px; border-radius: 4px; background: var(--green); min-width: 2px; }
+  .buyers tr.vstart td { border-top: 2px solid var(--line); }
+  .buyTools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; }
+  .buyTools input { flex: 1; min-width: 220px; max-width: 420px; padding: 7px 10px; }
+  .buyMore { display: flex; gap: 8px; justify-content: center; margin: 10px 0 4px; }
+  #buyList .chip { white-space: nowrap; }
+  #buyList th[data-k] { cursor: pointer; }
+  table.pred tr.thin td { opacity: .55; }
+  table.pred .sub { color: var(--mute); font-size: 11px; }
+  #predBox h4 { margin: 18px 0 4px; font-size: 14px; }
+  #hesBox h4 { margin: 18px 0 4px; font-size: 14px; }
+  #hesBox table.find td { white-space: normal; min-width: 150px; }
+  #hesBox table.find td.ev { min-width: 260px; color: var(--mute); }
+  #hesBox tr.thin td { opacity: .6; }
+  #hesBox a.watch { color: var(--green); cursor: pointer; font-weight: 600; white-space: nowrap; }
+  #hesBox a.watch:hover { text-decoration: underline; }
+  #hesBox .chip { white-space: nowrap; margin-top: 0; }
+  .srcs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .srcs button { border: 1px solid var(--line); background: var(--card); border-radius: 8px; padding: 7px 12px; cursor: pointer; text-align: left; }
+  .srcs button b { display: block; font-size: 13px; }
+  .srcs button span { color: var(--mute); font-size: 11px; }
+  .srcs button.on { border-color: var(--green); background: var(--green-soft); }
+  .seg { display: inline-flex; background: var(--bg); padding: 3px; border-radius: 8px; gap: 2px; border: 1px solid var(--line); }
+  .seg button { border: 0; background: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; color: var(--mute); font-weight: 600; font-size: 12px; }
+  .seg button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+  #insOut th { cursor: pointer; user-select: none; }
+  #insOut th:hover { color: var(--ink); }
+  #insOut table.nosort th { cursor: default; color: var(--mute); }
+  #insOut th[data-dir] { color: var(--green); }
+  #insOut th[data-dir=desc]::after { content: ' \25BC'; font-size: 9px; }
+  #insOut th[data-dir=asc]::after { content: ' \25B2'; font-size: 9px; }
+  .aiwrap { max-width: 1000px; margin: 0 auto; padding: 16px; }
+  #insOut.aiwrap { max-width: 1500px; }
+  .aibar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .aibar label { color: var(--mute); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .aibar input { width: 64px; }
+  .aibar .count { width: auto; }
+  .aihelp { color: var(--mute); margin: 10px 0; max-width: 760px; }
+  #aiOut { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px; white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0; }
+  @media (max-width: 900px) {
+    #rec.on, #heat.on { display: block; overflow: auto; }
+    .col { border: 0; border-bottom: 1px solid var(--line); max-height: 45vh; }
+    #heatStage { height: 80vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand" id="brandName"><span>Lens</span></div>
+  <div class="tabs" id="tabs">
+    <button data-tab="rec" class="on">Recordings</button>
+    <button data-tab="heat">Heatmaps</button>
+    <button data-tab="ins">Insights</button>
+    <button data-tab="ai">AI report</button>
+  </div>
+  <div class="filters">
+    <span class="seg" id="ranges">
+      <button type="button" data-r="today">Today</button>
+      <button type="button" data-r="yesterday">Yesterday</button>
+      <button type="button" data-r="7">7 days</button>
+      <button type="button" data-r="14">14 days</button>
+      <button type="button" data-r="30">30 days</button>
+    </span>
+    <label>From <input type="date" id="from"></label>
+    <label>To <input type="date" id="to"></label>
+    <label id="storeWrap" hidden>Store
+      <select id="store" title="Recordings and Heatmaps only">
+        <option value="">All stores</option>
+      </select>
+    </label>
+    <label>Device
+      <select id="dev">
+        <option value="">All devices</option>
+        <option value="Mobile">Mobile</option>
+        <option value="Desktop">Desktop</option>
+        <option value="Tablet">Tablet</option>
+      </select>
+    </label>
+    <label>Customers
+      <select id="seg">
+        <option value="">All visitors</option>
+        <option value="new">New customers</option>
+        <option value="returning">Returning customers</option>
+        <option value="prospect">Not customers yet</option>
+        <option value="buyers">Bought within 7 days</option>
+        <option value="nonbuyers">Did not buy (so far)</option>
+      </select>
+    </label>
+    <button class="btn ghost small" id="signOut" type="button">Sign out</button>
+  </div>
+</header>
+
+<main id="rec" class="on">
+  <div class="col">
+    <div class="bar">
+      <select id="flag">
+        <option value="video">With video</option>
+        <option value="">All visits</option>
+        <option value="rage">Rage taps</option>
+        <option value="dead">Dead taps</option>
+        <option value="err">Hit a script error</option>
+        <option value="ordered">Placed an order</option>
+        <option value="known">Known person</option>
+        <option value="tapatc">Tapped Add to cart</option>
+        <option value="tapco">Tapped Checkout</option>
+        <option value="costart">Reached checkout</option>
+        <option value="coabandon">Abandoned checkout</option>
+        <option value="engaged">Active 30s or more</option>
+        <option value="multi">Saw 2+ pages</option>
+        <option value="k_size">Tapped a size option</option>
+        <option value="k_sub">Tapped subscribe or one-off</option>
+        <option value="k_qty">Changed quantity</option>
+        <option value="k_rm">Removed from the cart</option>
+        <option value="k_faq">Opened an FAQ or info panel</option>
+        <option value="k_gal">Flicked through the gallery</option>
+        <option value="k_rev">Tapped in the reviews</option>
+        <option value="k_vid">Played a video</option>
+      </select>
+      <input type="search" id="pathQ" placeholder="Page contains…">
+      <input type="search" id="orderQ" placeholder="Order #" style="flex:0 0 90px;min-width:0">
+      <div class="count" id="recCount"></div>
+      <div class="count" id="userBar" style="display:none"></div>
+      <div class="count" id="adBar" style="display:none"></div>
+    </div>
+    <div id="recList"></div>
+  </div>
+  <div class="stage" id="recStage">
+    <div class="empty" id="recEmpty">Pick a visit on the left to watch it.</div>
+    <div class="summary" id="recSummary"></div>
+    <div class="summary who" id="recWho"></div>
+    <div class="meta" id="recSize"></div>
+    <div id="playerBox"></div>
+    <div id="timeline"></div>
+  </div>
+</main>
+
+<main id="heat">
+  <div class="col">
+    <div class="bar"><div class="count" id="pgCount"></div></div>
+    <div id="pgList"></div>
+  </div>
+  <div class="stage" id="heatStage">
+    <div class="empty" id="heatEmpty">Pick a page on the left.</div>
+    <div id="frameWrap"><div id="frame"></div></div>
+    <input type="range" id="scrub" min="0" max="1000" value="0" style="display:none" aria-label="Scroll the page">
+    <div id="tip"></div>
+  </div>
+  <div class="col">
+    <div class="bar">
+      <div class="modes" id="modes">
+        <button data-mode="all" class="on">All taps</button>
+        <button data-mode="dead">Dead taps</button>
+        <button data-mode="rage">Rage taps</button>
+        <button data-mode="scroll">Scroll</button>
+      </div>
+    </div>
+    <div class="stats" id="heatStats"></div>
+    <div class="note" id="heatNote"></div>
+    <div id="heatTable"></div>
+  </div>
+</main>
+
+<main id="ins">
+  <nav id="insNav" aria-label="Insights sections"></nav>
+  <div id="insScroll"><div class="aiwrap" id="insOut"></div></div>
+</main>
+
+<main id="ai">
+  <div class="aiwrap">
+    <div class="aibar">
+      <label>Pages <input type="number" id="aiPages" min="1" max="30" value="10"></label>
+      <label>Visits written out <input type="number" id="aiVisits" min="0" max="60" value="12"></label>
+      <button class="btn" id="aiCopy">Copy for AI</button>
+      <button class="btn ghost" id="aiDown">Download .md</button>
+      <button class="btn ghost" id="aiJson">Download .json</button>
+      <span class="count" id="aiInfo"></span>
+    </div>
+    <p class="aihelp">One document with everything an AI needs to judge the site: definitions, traffic, a ranked list of likely sticking points, every page broken down by section and by tapped element, and visits written out as text. Paste it into Claude and ask for feedback. It uses the dates, device and customer type chosen above, and always includes a new versus returning comparison.</p>
+    <pre id="aiOut"></pre>
+  </div>
+</main>
+
+<div id="buyersBox">
+  <div class="buyers">
+    <div class="buyersHead"><b id="buyersTitle"></b><button class="btn ghost small" id="buyersClose" type="button">Close</button></div>
+    <div id="buyersBody"></div>
+    <p class="meta">Names and emails come live from Shopify and are not stored in Lens.</p>
+  </div>
+</div>
+
+<div id="keyBox">
+  <form id="keyForm">
+    <b>Viewer key</b>
+    <span style="color:var(--mute)">Recordings are private. Enter the viewer key and this browser stays signed in for 30 days.</span>
+    <input type="password" id="keyIn" autocomplete="off" placeholder="Viewer key">
+    <span id="keyErr" style="color:var(--red)"></span>
+    <button class="btn">Open</button>
+  </form>
+</div>
+
+<script src="/vendor/player.js?v=2.2.2"></script>
+<script src="/vendor/replay.js?v=2.2.2"></script>
+<script src="/brand.js"></script>
+<script src="/app.js?v=31"></script>
+</body>
+</html>

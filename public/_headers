@@ -1,0 +1,11 @@
+/t.js
+  Cache-Control: public, max-age=3600
+/rr.js
+  Cache-Control: public, max-age=604800
+/vendor/*
+  Cache-Control: public, max-age=604800
+/
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+/app.js
+  Cache-Control: no-cache

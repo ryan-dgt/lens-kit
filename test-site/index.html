@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewater Coffee Co. (test store)</title>
+__STYLE__
+<!-- The Lens tag, as the theme snippet would load it. data-test lets a test page read the counters. -->
+<script src="__LENS__/t.js" data-test async></script>
+</head>
+<body>
+<header><a href="/">Tidewater Coffee Co.</a><nav><a href="/products/house-blend">Shop</a> · <a href="/account">Account</a> · Cart <span class="cart-count-bubble"><span>__CART__</span></span></nav></header>
+<main>
+  <section class="hero shopify-section" id="shopify-section-hero">
+    <h1>Fresh roasted, shipped the same week</h1>
+    <p>An invented coffee store for trying Lens. Nothing here is for sale.</p>
+    <a class="btn" href="/products/house-blend?utm_source=facebook&utm_medium=paid&utm_campaign=Test+campaign&utm_content=120200000000001">Shop the house blend</a>
+  </section>
+  <section class="shopify-section" id="shopify-section-why">
+    <h2>Why people switch</h2>
+    <div class="grid">
+      <div class="card"><h3>Roasted to order</h3><p>Beans leave the roaster within a week of your order.</p></div>
+      <div class="card"><h3>Pause any time</h3><p>A subscription you can skip, pause or cancel from your account.</p></div>
+      <div class="card"><h3>Grind or whole bean</h3><p>Pick the grind that suits your brewer.</p></div>
+    </div>
+  </section>
+  <section class="shopify-section scroll-trigger--offscreen" id="shopify-section-story">
+    <h2>Our story</h2>
+    <p>This section fades in on scroll, like many themes do. The heatmap still shows it because the brand file lists <code>[class*="--offscreen"]</code> under reveal_selectors.</p>
+  </section>
+  <section class="shopify-section" id="shopify-section-faq">
+    <h2>Questions</h2>
+    <details><summary>How long does a bag last?</summary><p>About a month for one person brewing two cups a day.</p></details>
+    <details><summary>Do you ship overseas?</summary><p>Not yet.</p></details>
+  </section>
+</main>
+<footer class="shopify-section" id="shopify-section-footer">Test store for Lens · invented content</footer>
+<script>
+  // Lens labels this as "added to cart" when it sees a request to /cart/add.
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    fetch('/cart/add.js', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) {
+      document.querySelectorAll('.cart-count-bubble span').forEach(function (s) { s.textContent = d.item_count; });
+    });
+  });
+  setTimeout(function () { document.querySelectorAll('.scroll-trigger--offscreen').forEach(function (s) { s.classList.remove('scroll-trigger--offscreen'); }); }, 800);
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>House Blend · Tidewater Coffee Co. (test store)</title>
+__STYLE__
+<script src="__LENS__/t.js" data-test async></script>
+</head>
+<body>
+<header><a href="/">Tidewater Coffee Co.</a><nav><a href="/products/house-blend">Shop</a> · <a href="/account">Account</a> · Cart <span class="cart-count-bubble"><span>__CART__</span></span></nav></header>
+<main>
+  <section class="shopify-section" id="shopify-section-main-product">
+    <div class="product">
+      <media-gallery>
+        <div class="ph" id="photo-main">House Blend</div>
+        <div class="thumbs">
+          <button type="button" aria-label="Load image 1 in gallery view">1</button>
+          <button type="button" aria-label="Load image 2 in gallery view">2</button>
+          <button type="button" aria-label="Next image">›</button>
+          <button type="button" aria-label="Previous image">‹</button>
+        </div>
+      </media-gallery>
+      <div class="product__info-wrapper">
+        <h1 class="product__title">House Blend</h1>
+        <div class="product__description"><p>A smooth, chocolatey blend for espresso or filter. Invented product.</p></div>
+        <product-form>
+          <form action="/cart/add" method="post">
+            <variant-radios>
+              <label><span><input type="radio" name="options[Size]" value="1 kg" checked> 1 kg bag</span><span>$64.00</span></label>
+              <label><span><input type="radio" name="options[Size]" value="500 g"> 500 g bag</span><span>$36.00</span></label>
+              <label><span><input type="radio" name="options[Size]" value="250 g"> 250 g bag</span><span>$19.00</span></label>
+            </variant-radios>
+            <div class="selling-plan">
+              <label><span><input type="radio" name="plan" value="sub" checked> Subscribe &amp; save 10%</span><span>every 4 weeks</span></label>
+              <label><span><input type="radio" name="plan" value="once"> One-time purchase</span><span></span></label>
+            </div>
+            <button type="submit" name="add" class="product-form__submit">Add to cart</button>
+          </form>
+        </product-form>
+        <div class="product__accordion">
+          <details><summary>How long will a bag last?</summary><p>About a month at two cups a day.</p></details>
+          <details><summary>What's in it?</summary><p>Two origins, roasted medium.</p></details>
+          <details><summary>Delivery and returns</summary><p>Ships in two days. Invented policy.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="shopify-section" id="shopify-section-reviews">
+    <h2>Reviews</h2>
+    <div class="reviews-row review-carousel">
+      <div class="card review">★★★★★ "My new daily cup." · Invented reviewer A</div>
+      <div class="card review">★★★★☆ "Good as espresso, better as filter." · Invented reviewer B</div>
+      <div class="card review">★★★★★ "Arrives fast." · Invented reviewer C</div>
+      <div class="card review">★★★☆☆ "A bit dark for me." · Invented reviewer D</div>
+    </div>
+  </section>
+  <section class="shopify-section" id="shopify-section-more">
+    <h2>Brew guide</h2>
+    <p>Long content so there is something to scroll.</p>
+    <div class="grid"><div class="card">Espresso: 18 g in, 36 g out.</div><div class="card">Filter: 60 g per litre.</div><div class="card">Plunger: 4 minutes.</div></div>
+    <div style="height:900px"></div>
+    <a class="btn" href="/checkout">Check out</a>
+  </section>
+</main>
+<footer class="shopify-section" id="shopify-section-footer">Test store for Lens · invented content</footer>
+<script>
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    fetch('/cart/add.js', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (d) {
+      document.querySelectorAll('.cart-count-bubble span').forEach(function (s) { s.textContent = d.item_count; });
+    });
+  });
+  document.querySelectorAll('[aria-label*="image"]').forEach(function (b, i) {
+    b.addEventListener('click', function () { document.getElementById('photo-main').textContent = 'House Blend · photo ' + (i + 1); });
+  });
+</script>
+</body>
+</html>

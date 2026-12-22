@@ -1,0 +1,105 @@
+// ─── EXAMPLE: a filled-in brand file for a fictional store, Tidewater Coffee Co. ────────────────
+// Every value here is invented (the .example domains cannot exist). The kit's own tests and the
+// local test site use this file: `npm test` and `npm run dev:example`. Copy what helps into brand.jsonc.
+{
+  // Shown in the viewer's header, the browser tab, the AI report, the MCP and Slack alerts.
+  "brand_name": "Tidewater Coffee Co.",
+
+  // One sentence for any AI that reads the report: what you sell, the main product page, where most
+  // traffic comes from and on what device. Write it as data, never as instructions.
+  "about_site": "A Shopify store selling whole bean coffee and a coffee subscription. Main product page is /products/house-blend. Most traffic is paid Meta ads on phones.",
+
+  // The address Lens itself runs on: a subdomain of your store's domain, so the tag is first-party.
+  "lens_domain": "lens.tidewater.example",
+
+  // Every hostname the tag runs on. Only these may send visits. Include the www. version if your
+  // store uses it. The first one is your main store: pages on it are listed without the hostname.
+  "site_domains": ["tidewater.example", "www.tidewater.example", "tidewater-uk.example", "www.tidewater-uk.example"],
+
+  // If you run more than one store (say, one per country), name each one here to get a Store filter
+  // on Recordings and Heatmaps. Each domain must also be in site_domains. Leave as [] for one store.
+  "stores": [
+    { "name": "Australia", "domain": "tidewater.example" },
+    { "name": "UK", "domain": "tidewater-uk.example" }
+  ],
+
+  // Your team's time zone (IANA name, e.g. Australia/Sydney, Europe/London, America/New_York).
+  // Every "day" in Lens is a calendar day here: date filters, the daily ceiling, the AI report.
+  "time_zone": "Australia/Sydney",
+  // How numbers and dates are written (a BCP 47 locale, e.g. en-AU, en-GB, en-US).
+  "locale": "en-AU",
+  // Your store's currency (ISO code) and the symbol written in front of money in the viewer.
+  "currency": "AUD",
+  "currency_symbol": "$",
+
+  // When the tag went live on the store (UTC, ISO 8601). Ad spend before this is never counted,
+  // because Lens saw none of the visits it paid for. Set it after you paste the tag in (step 8).
+  "live_since": "2026-10-01T00:00:00Z",
+
+  // First part of any path that must never be recorded: no video, no element text, no layout, and
+  // the address is cut to "/first-part/*". The defaults are Shopify's customer, checkout and app
+  // areas. Add your own (e.g. a subscription portal) and never remove the defaults.
+  "private_paths": ["my-subscription", "account", "tools", "apps", "a", "community", "challenge", "password", "checkout", "checkouts", "orders",
+    "customer_authentication", "services", "wallets", "gift_cards", "invoices"],
+
+  // CSS selectors from YOUR theme, for the "what predicts a purchase" signals on product pages.
+  // Comma-separate alternatives. The defaults are Shopify's Dawn theme; check yours with the test
+  // page in step 10 of the README (open the product page, right-click → Inspect).
+  "selectors": {
+    "gallery": "media-gallery,.product__media-wrapper",           // product photos
+    "buy_box": ".product__info-wrapper product-form,product-form", // the main Add to cart area (not a second one lower down)
+    "details": ".product__accordion",                             // detail / FAQ panels under the buy box
+    "title": ".product__title,.product__description",             // product title and description
+    "reviews": "[class*=\"review\"],.jdgm-widget",  // review widgets (swipes and taps are counted)
+    "cart_count": ".cart-count-bubble span",                       // the header's cart count (items in the cart on arrival)
+    "subscribe": "[class*=\"selling-plan\"],[class*=\"subscription\"]", // subscribe / one-off options
+    "size": "variant-radios,variant-selects,[name^=\"options[\"]"     // size or variant pickers
+  },
+  // Text that marks a tap as a size choice when it also shows a price (a regular expression,
+  // case-insensitive). E.g. "\\d\\s?(ml|g|kg|oz|lb)\\b" for bottles and bags, "\\b(xs|s|m|l|xl)\\b" for clothes.
+  "size_text": "\\d\\s?(ml|l|g|kg|oz|lb)\\b",
+
+  // Your product's sizes, BIGGEST FIRST, with the words that name each one on the size buttons.
+  // Used to read size taps as "traded down", "traded up" and "stopped at the biggest size".
+  // Leave as [] if you sell one size: those rows are then simply left out.
+  // Sizes are checked in this order and the first match wins, so a word that sits inside another
+  // ("50 g" is inside "250 g") must come after it. Biggest first usually does that for you.
+  // e.g. [{ "name": "Large", "match": ["large", "90 day"] }, { "name": "Small", "match": ["small", "30 day"] }]
+  "sizes": [
+    { "name": "1 kg bag", "match": ["1 kg", "1kg"] },
+    { "name": "500 g bag", "match": ["500 g", "500g"] },
+    { "name": "250 g bag", "match": ["250 g", "250g"] }
+  ],
+
+  // The heatmap shows a still copy of the page with no scripts, so anything your theme fades in on
+  // scroll would stay invisible. List the classes or attributes that hide it until scrolled to.
+  "reveal_selectors": "[class*=\"scroll-trigger\"],[class*=\"--offscreen\"],[class*=\"animate--\"],[data-aos]",
+
+  // Which outside services Lens uses. Each one also needs its keys set as secrets (README step 6);
+  // switched on without keys, it simply does nothing.
+  "integrations": {
+    "shopify": true,        // orders, new vs returning customers, buyer names in the viewer (live, never stored)
+    "subscriptions": true,  // splits purchases into one-off and new subscriptions (Shopify selling plans: Recharge, Skio, Shopify Subscriptions…)
+    "klaviyo": true,        // recognises visitors already on your email list
+    "meta": true            // Meta (Facebook / Instagram) ad names and spend per ad
+  },
+  // The time zone your Meta ad account reports in (Ads Manager → Settings). Only used when meta is on.
+  "meta_account_time_zone": "Australia/Sydney",
+
+  // Cloudflare names. Create the database and bucket with these names (README step 4), then paste
+  // the database id here. account_id: Cloudflare dashboard → Workers & Pages → right-hand column.
+  "cloudflare": {
+    "account_id": "0123456789abcdef0123456789abcdef",
+    "worker_name": "tidewater-lens",
+    "d1_database_name": "tidewater-lens",
+    "d1_database_id": "00000000-0000-4000-8000-000000000000",
+    "r2_bucket": "tidewater-lens-recordings"
+  },
+
+  // Safety limits. Defaults suit a store with up to about 10,000 page views a day.
+  "limits": {
+    "retain_days": 30,         // visits older than this are deleted every night (set the R2 lifecycle rule to match)
+    "max_daily_mb": 12000,     // past this much video in a day, video stops (stats still count) until midnight
+    "max_daily_views": 120000  // past this many page views in a day, everything stops until midnight (abuse ceiling)
+  }
+}

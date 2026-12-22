@@ -1,0 +1,7 @@
+# Local development only (wrangler dev reads .dev.vars). Copy to .dev.vars and change the keys.
+# Never put these on the real Worker: LOCAL_DEV turns off the HTTPS redirect and allows localhost.
+LOCAL_DEV=1
+ALLOWED_ORIGINS=localhost,127.0.0.1
+VIEW_KEY=local-view-key-change-me-0123456789
+MCP_KEY=local-mcp-key-change-me-0123456789
+# FAIL_WRITES=1   # makes every database write fail, to test the parked-write retry (local only)

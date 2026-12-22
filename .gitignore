@@ -1,0 +1,38 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.DS_Store
+.test-build/
+.seed.sql
+# written by `npm run build` from the brand file
+src/brand.gen.js
+public/t.js
+wrangler.jsonc
+build/
+# real data or reports never go in the repo
+*.report.md
+# secrets, build output and bulk (added at first commit)
+.env.*
+!.env.example
+.dev.vars.*
+!.dev.vars.example
+secrets/
+*.pem
+*.key
+credentials*.json
+service-account*.json
+.claude/settings.local.json
+dist/
+.astro/
+.next/
+.shopify/
+.e2e/
+captures/
+screenshots/
+*.mp4
+*.mov
+*.zip
+
+# your own list of words that must never be committed (npm test checks it)
+.private-words
